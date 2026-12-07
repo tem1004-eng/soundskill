@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Church Sound Engineer Pro - 교회 음향 전문가 콘솔</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #273549;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 24px;
+    }
+
+    /* 상단 헤더 */
+    header {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent-blue);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .brand span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+
+    /* 모바일 친화적 탭 바 */
+    nav {
+      display: flex;
+      background: var(--bg-panel);
+      padding: 6px 12px;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #0f172a;
+    }
+
+    /* 메인 영역 */
+    main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+    }
+
+    /* 버튼 스타일 (모바일 터치 최적화) */
+    .btn {
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #052e16;
+      width: 100%;
+      font-size: 14px;
+      padding: 13px;
+    }
+
+    .btn-danger {
+      background: var(--accent-red);
+      color: white;
+      width: 100%;
+      font-size: 14px;
+      padding: 13px;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .sim-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .btn-primary, .btn-danger {
+        width: auto;
+      }
+    }
+
+    .btn-sim {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      font-size: 12px;
+    }
+
+    .btn-sim.active {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+    }
+
+    /* 보안 경고 배너 (file:// 실행 시 표시) */
+    .protocol-alert {
+      display: none;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--accent-red);
+      color: #fecaca;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    /* RTA 캔버스 */
+    .canvas-wrap {
+      position: relative;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 230px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .metrics-row {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* AI 실시간 진단 카드 */
+    .diag-box {
+      border-left: 5px solid var(--accent-green);
+      background: rgba(34, 197, 94, 0.08);
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    .diag-box.warn {
+      border-left-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .diag-box.danger {
+      border-left-color: var(--accent-red);
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .diag-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .diag-steps {
+      margin-top: 8px;
+      padding-left: 18px;
+      font-size: 13px;
+    }
+
+    .diag-steps li {
+      margin-bottom: 5px;
+    }
+
+    /* 2번 탭: 현장 증상별 해결기 */
+    .symptom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .symptom-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .symptom-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .symptom-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .symptom-btn.active {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.16);
+    }
+
+    .symptom-btn strong {
+      display: block;
+      font-size: 14px;
+      color: var(--accent-amber);
+      margin-bottom: 2px;
+    }
+
+    .symptom-btn span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .solution-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .solution-layout {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+
+    .eq-curve-box {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      height: 210px;
+    }
+
+    /* 3번 탭: 채널 프리셋 & 체크리스트 */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .preset-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .preset-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .preset-card h3 {
+      font-size: 15px;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .preset-table {
+      width: 100%;
+      font-size: 12.5px;
+      border-collapse: collapse;
+    }
+
+    .preset-table td {
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.08);
+      vertical-align: top;
+    }
+
+    .preset-table td:first-child {
+      color: var(--text-muted);
+      width: 88px;
+      font-weight: 700;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px;
+      background: var(--bg-card);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .checklist-item input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    /* 4번 탭: 귀 훈련 제너레이터 */
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    @media (min-width: 640px) {
+      .tone-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tone-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 14px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tone-btn.playing {
+      background: var(--accent-purple);
+      color: white;
+      border-color: #d8b4fe;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.5);
+    }
+
+    .tone-freq {
+      font-size: 17px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .tone-desc {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">LIVE PRO</span>
+    <div>
+      <h1>교회 음향 엔지니어 콘솔</h1>
+      <span>실시간 주파수 진단 · 하울링 해결 · 채널 세팅 가이드</span>
+    </div>
+  </div>
+  <div class="status-pill">
+    상태: <strong id="engineStatus" style="color: var(--accent-amber);">대기 중</strong>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('tab-rta', this)">1. 실시간 소리 분석</button>
+  <button class="tab-btn" onclick="switchTab('tab-trouble', this)">2. 증상별 즉시 해결</button>
+  <button class="tab-btn" onclick="switchTab('tab-presets', this)">3. 채널 EQ &amp; 점검표</button>
+  <button class="tab-btn" onclick="switchTab('tab-ear', this)">4. 주파수 귀 훈련</button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: 실시간 RTA & AI 진단 ==================== -->
+  <section id="tab-rta" class="tab-content active">
+    <div class="panel">
+      <div class="panel-title">
+        <span>실시간 주파수 스펙트럼 (RTA)</span>
+        <span class="badge-pill">하울링 · 부밍 자동 진단</span>
+      </div>
+
+      <div id="protocolAlert" class="protocol-alert">
+        ⚠️ <strong>현재 로컬 파일(file://)로 열려 있습니다.</strong> 스마트폰 보안 정책상 <code>https://</code> 주소(GitHub Pages / Vercel)로 접속해야 실제 마이크가 작동합니다. 지금은 아래 <strong>가상 시뮬레이션</strong> 버튼으로 테스트해 보세요.
+      </div>
+
+      <div>
+        <button id="btnStartMic" class="btn btn-primary" onclick="startMic()">🎙️ 스마트폰/PC 마이크 실시간 분석 시작</button>
+        <button id="btnStopAudio" class="btn btn-danger" onclick="stopAudio()" style="display:none;">⏹️ 분석 정지</button>
+      </div>
+
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px;">
+        🎛️ 현장 가상 시뮬레이션 (소리 없이도 상황별 해결책 확인 가능):
+      </div>
+      <div class="sim-grid">
+        <button class="btn btn-sim" onclick="startSim('normal', this)">✅ 균형 잡힌 설교</button>
+        <button class="btn btn-sim" onclick="startSim('muddy', this)">🌫️ 웅웅거림 (250Hz)</button>
+        <button class="btn btn-sim" onclick="startSim('howling', this)">🚨 하울링 (3.2kHz)</button>
+        <button class="btn btn-sim" onclick="startSim('sibilance', this)">🐍 치찰음 (6.5kHz)</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="rtaCanvas"></canvas>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-label">가장 강한 피크 주파수</div>
+          <div class="metric-val" id="peakFreqVal">-- Hz</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">해당 음계</div>
+          <div class="metric-val" id="peakNoteVal" style="color: var(--accent-green);">--</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">상대 입력 레벨</div>
+          <div class="metric-val" id="dbLevelVal" style="color: var(--accent-amber);">-∞ dB</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">기본 로우컷(HPF)</div>
+          <div class="metric-val" style="color: var(--text-main); font-size: 15px; margin-top: 5px;">보컬 100Hz / 악기 80Hz</div>
+        </div>
+      </div>
+
+      <div id="diagBox" class="diag-box">
+        <div class="diag-title" id="diagTitle">🎧 음향 분석 대기 중입니다</div>
+        <div id="diagDesc" style="font-size: 13px; color: var(--text-main);">
+          위 <strong>[마이크 실시간 분석 시작]</strong>을 누르고 권한을 허용하면 본당 스피커 소리를 실시간으로 분석합니다.
+        </div>
+        <ul class="diag-steps" id="diagSteps">
+          <li>예배 중 하울링("삐-")이나 웅웅거림이 들릴 때 스마트폰을 스피커 방향으로 향하게 두세요.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 현장 증상별 즉시 해결기 ==================== -->
+  <section id="tab-trouble" class="tab-content">
+    <div class="panel">
+      <div class="panel-title">
+        <span>지금 들리는 문제를 터치하세요</span>
+        <span class="badge-pill">원인 + 믹서 조작법 + EQ 그래프</span>
+      </div>
+
+      <div class="symptom-grid" id="symptomButtons"></div>
+
+      <div class="solution-layout">
+        <div style="background: var(--bg-card); padding: 14px; border-radius: 10px; border: 1px solid var(--border);">
+          <h3 id="solTitle" style="color: var(--accent-amber); font-size: 16px; margin-bottom: 6px;"></h3>
+          <p id="solCause" style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;"></p>
+          <div style="font-weight: 700; font-size: 13px; margin-bottom: 6px; color: var(--accent-blue);">🔧 엔지니어 즉시 조치 순서:</div>
+          <ol id="solActions" style="padding-left: 18px; font-size: 13px; line-height: 1.65;"></ol>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text-muted);">
+            📊 권장 Parametric EQ 세팅 시각 가이드
+          </div>
+          <div class="eq-curve-box">
+            <canvas id="eqCurveCanvas"></canvas>
+          </div>
+          <div id="eqSummaryNote" style="font-size: 12px; color: var(--accent-green); margin-top: 8px; font-weight: 700;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 채널별 프리셋 & 예배 전 점검표 ==================== -->
+  <section id="tab-presets" class="tab-content">
+    <div class="panel">
+      <div class="panel-title">
+        <span>예배 주요 채널별 표준 EQ / 컴프레서</span>
+        <span class="badge-pill">디지털 · 아날로그 믹서 공통</span>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>예배 30분 전 엔지니어 체크리스트</span>
+        <button class="btn btn-sim" style="padding: 6px 10px; font-size: 11px;" onclick="resetChecklist()">체크 초기화</button>
+      </div>
+      <div id="checklistContainer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 주파수 귀 훈련 제너레이터 ==================== -->
+  <section id="tab-ear" class="tab-content">
+    <div class="panel">
+      <div class="panel-title">
+        <span>주파수 귀 훈련 (안전 볼륨 톤 발생기)</span>
+        <span class="badge-pill" style="background: rgba(239,68,68,0.2); color: #fca5a5;">청력 보호 출력 제한 적용</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        버튼을 누르면 해당 주파수 소리가 재생됩니다. 다시 누르거나 [소리 끄기]를 누르면 정지합니다.
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px; background:var(--bg-card); padding:10px 12px; border-radius:8px;">
+        <label style="font-size:13px; font-weight:700;">모니터 음량:</label>
+        <input type="range" id="toneVol" min="0.01" max="0.2" step="0.01" value="0.06" style="flex:1; min-width:120px;">
+        <button class="btn btn-danger" style="width:auto; padding:8px 14px; font-size:12px;" onclick="stopTone()">🔇 소리 끄기</button>
+      </div>
+
+      <div class="tone-grid" id="toneGrid"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // 프로토콜 체크 (file:// 로컬 실행 안내)
+  if (window.location.protocol === 'file:') {
+    document.getElementById('protocolAlert').style.display = 'block';
+  }
+
+  /* ================= 탭 전환 ================= */
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'tab-rta') {
+      resizeRtaCanvas();
+    } else if (tabId === 'tab-trouble') {
+      setTimeout(() => drawEqCurve(currentSymptomIndex), 30);
+    }
+  }
+
+  /* ================= 1번 탭: 실시간 RTA 스펙트럼 & AI 진단 ================= */
+  let audioCtx = null;
+  let analyser = null;
+  let micStream = null;
+  let animId = null;
+  let simMode = null;
+
+  const rtaCanvas = document.getElementById('rtaCanvas');
+  const rtaCtx = rtaCanvas.getContext('2d');
+
+  function resizeRtaCanvas() {
+    if (!rtaCanvas || !rtaCanvas.parentElement) return;
+    rtaCanvas.width = rtaCanvas.parentElement.clientWidth;
+    rtaCanvas.height = rtaCanvas.parentElement.clientHeight;
+  }
+  window.addEventListener('resize', resizeRtaCanvas);
+  resizeRtaCanvas();
+
+  function freqToNote(freq) {
+    if (!freq || freq < 20) return '--';
+    const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const noteNum = 12 * (Math.log(freq / 440) / Math.log(2));
+    const rounded = Math.round(noteNum) + 69;
+    const name = noteNames[rounded % 12];
+    const octave = Math.floor(rounded / 12) - 1;
+    return `${name}${octave}`;
+  }
+
+  async function startMic() {
+    stopAudio();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('현재 브라우저 환경에서는 마이크 접근이 지원되지 않습니다. 크롬(Chrome)이나 사파리(Safari)에서 https:// 주소로 열어주세요.');
+      return;
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        }
+      });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+      const source = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.8;
+      source.connect(analyser);
+
+      document.getElementById('btnStartMic').style.display = 'none';
+      document.getElementById('btnStopAudio').style.display = 'inline-flex';
+      document.getElementById('engineStatus').textContent = '🎙️ 마이크 분석 중';
+      document.getElementById('engineStatus').style.color = '#22c55e';
+      renderRtaLoop();
+    } catch (err) {
+      alert('마이크 권한이 거부되었거나 차단되었습니다.\n\n[해결법]\n1. 주소창 왼쪽 자물쇠/설정 아이콘을 눌러 마이크 권한을 [허용]으로 변경하세요.\n2. 카카오톡 내장 브라우저라면 우측 하단 점 세 개(⋮) → [다른 브라우저로 열기(Chrome)]를 선택하세요.');
+    }
+  }
+
+  function startSim(mode, btn) {
+    stopAudio();
+    simMode = mode;
+    document.querySelectorAll('.btn-sim').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('btnStartMic').style.display = 'none';
+    document.getElementById('btnStopAudio').style.display = 'inline-flex';
+    document.getElementById('engineStatus').textContent = '🎛️ 시뮬레이션 중';
+    document.getElementById('engineStatus').style.color = '#38bdf8';
+    renderRtaLoop();
+  }
+
+  function stopAudio() {
+    if (animId) cancelAnimationFrame(animId);
+    animId = null;
+    simMode = null;
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+    if (audioCtx) {
+      audioCtx.close();
+      audioCtx = null;
+    }
+    document.querySelectorAll('.btn-sim').forEach(b => b.classList.remove('active'));
+    document.getElementById('btnStartMic').style.display = 'inline-flex';
+    document.getElementById('btnStopAudio').style.display = 'none';
+    document.getElementById('engineStatus').textContent = '대기 중';
+    document.getElementById('engineStatus').style.color = '#f59e0b';
+  }
+
+  function renderRtaLoop() {
+    const w = rtaCanvas.width;
+    const h = rtaCanvas.height;
+    rtaCtx.fillStyle = '#090d16';
+    rtaCtx.fillRect(0, 0, w, h);
+
+    const gridFreqs = [60, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+    rtaCtx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+    rtaCtx.fillStyle = '#64748b';
+    rtaCtx.font = '10px sans-serif';
+    gridFreqs.forEach(f => {
+      const x = (Math.log10(f / 20) / Math.log10(20000 / 20)) * w;
+      rtaCtx.beginPath();
+      rtaCtx.moveTo(x, 0);
+      rtaCtx.lineTo(x, h - 18);
+      rtaCtx.stroke();
+      const label = f >= 1000 ? (f / 1000) + 'k' : f;
+      rtaCtx.fillText(label, x + 2, h - 5);
+    });
+
+    const bars = 72;
+    let peakFreq = 0;
+    let peakVal = 0;
+    let lowMudEnergy = 0;
+    let midHarshEnergy = 0;
+    let highSibilanceEnergy = 0;
+
+    let dataArray = null;
+    let sampleRate = 48000;
+    if (analyser && audioCtx) {
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(dataArray);
+      sampleRate = audioCtx.sampleRate;
+    }
+
+    const t = Date.now() / 1000;
+
+    for (let i = 0; i < bars; i++) {
+      const fStart = 20 * Math.pow(1000, i / bars);
+      const fEnd = 20 * Math.pow(1000, (i + 1) / bars);
+      const centerFreq = (fStart + fEnd) / 2;
+
+      let val = 0;
+      if (dataArray) {
+        const bin = Math.min(dataArray.length - 1, Math.floor(centerFreq / (sampleRate / 2) * dataArray.length));
+        val = dataArray[bin];
+      } else if (simMode) {
+        const voiceBase = Math.exp(-Math.pow(Math.log10(centerFreq / 320), 2) * 2.5) * 145 + Math.sin(t * 7 + i * 0.3) * 18;
+        val = Math.max(15, voiceBase + (Math.random() * 14));
+        if (simMode === 'muddy' && centerFreq > 160 && centerFreq < 340) {
+          val += 85 * Math.exp(-Math.pow((centerFreq - 245) / 55, 2));
+        } else if (simMode === 'howling' && centerFreq > 2800 && centerFreq < 3600) {
+          val = 242 + Math.sin(t * 25) * 10;
+        } else if (simMode === 'sibilance' && centerFreq > 5500 && centerFreq < 8000) {
+          val += 115 * Math.exp(-Math.pow((centerFreq - 6500) / 900, 2));
+        }
+      }
+
+      if (val > peakVal) {
+        peakVal = val;
+        peakFreq = Math.round(centerFreq);
+      }
+
+      if (centerFreq >= 160 && centerFreq <= 350) lowMudEnergy = Math.max(lowMudEnergy, val);
+      if (centerFreq >= 2000 && centerFreq <= 4500) midHarshEnergy = Math.max(midHarshEnergy, val);
+      if (centerFreq >= 5500 && centerFreq <= 8500) highSibilanceEnergy = Math.max(highSibilanceEnergy, val);
+
+      const x = (i / bars) * w;
+      const barW = Math.max(2, (w / bars) - 1.5);
+      const barH = (Math.min(255, val) / 255) * (h - 24);
+
+      if (val > 215) rtaCtx.fillStyle = '#ef4444';
+      else if (val > 165) rtaCtx.fillStyle = '#f59e0b';
+      else rtaCtx.fillStyle = '#38bdf8';
+
+      rtaCtx.fillRect(x, h - 20 - barH, barW, barH);
+    }
+
+    document.getElementById('peakFreqVal').textContent = peakVal > 20 ? `${peakFreq} Hz` : '-- Hz';
+    document.getElementById('peakNoteVal').textContent = peakVal > 20 ? freqToNote(peakFreq) : '--';
+    const pseudoDb = peakVal > 5 ? Math.round((peakVal / 255) * 60 - 60) : '-∞';
+    document.getElementById('dbLevelVal').textContent = `${pseudoDb} dB`;
+
+    updateDiagnosis(peakFreq, peakVal, lowMudEnergy, midHarshEnergy, highSibilanceEnergy);
+    animId = requestAnimationFrame(renderRtaLoop);
+  }
+
+  function updateDiagnosis(peakFreq, peakVal, lowMud, midHarsh, highSib) {
+    const box = document.getElementById('diagBox');
+    const title = document.getElementById('diagTitle');
+    const desc = document.getElementById('diagDesc');
+    const steps = document.getElementById('diagSteps');
+
+    if (peakVal < 30) {
+      box.className = 'diag-box';
+      title.textContent = '🔈 입력 신호가 작거나 조용한 상태입니다';
+      desc.textContent = '마이크에 소리가 입력되면 실시간으로 대역별 균형을 분석합니다.';
+      steps.innerHTML = '<li>설교자 또는 찬양팀 사운드 체크 시 가장 높게 솟는 주파수를 확인하세요.</li>';
+      return;
+    }
+
+    if (peakVal > 220 && peakFreq >= 1800 && peakFreq <= 5000) {
+      box.className = 'diag-box danger';
+      title.textContent = `🚨 [위험] 하울링 발생 감지! (${peakFreq}Hz / 음계 ${freqToNote(peakFreq)})`;
+      desc.textContent = '중고음역대에서 특정 주파수가 공진하며 귀를 찌르는 피드백이 발생하고 있습니다.';
+      steps.innerHTML = `
+        <li><strong>1단계 (즉시):</strong> 해당 마이크 채널 페이더를 2~3dB 내리세요.</li>
+        <li><strong>2단계 (EQ 컷):</strong> 채널 EQ 또는 메인 GEQ에서 <strong>${peakFreq}Hz</strong> 부근을 좁게(Q값 6~10) -4dB ~ -6dB 깎아내세요.</li>
+        <li><strong>3단계 (위치):</strong> 설교자/싱어 마이크가 모니터나 메인 스피커 앞쪽으로 나오지 않았는지 확인하세요.</li>
+      `;
+    } else if (lowMud > 195 && lowMud >= midHarsh) {
+      box.className = 'diag-box warn';
+      title.textContent = `🌫️ [주의] 저중음역대 웅웅거림 과다 (${peakFreq}Hz 부근)`;
+      desc.textContent = '200~300Hz 대역이 뭉쳐 설교 전달력이 떨어지고 소리가 먹먹하게 울립니다.';
+      steps.innerHTML = `
+        <li><strong>1단계 (HPF):</strong> 보컬/설교 마이크의 <strong>HPF(Low Cut) 버튼을 켜고 100~120Hz</strong>로 설정하세요.</li>
+        <li><strong>2단계 (EQ 컷):</strong> <strong>220Hz ~ 280Hz</strong> 대역을 넓게(Q값 2~3) -3dB ~ -4dB 감쇠하세요.</li>
+        <li><strong>3단계 (명료도):</strong> 필요시 3kHz 부근을 +1.5dB 올려 발음 전달력을 보강하세요.</li>
+      `;
+    } else if (highSib > 195) {
+      box.className = 'diag-box warn';
+      title.textContent = `🐍 [주의] 치찰음("스/츠") 및 날카로움 과다 (${peakFreq}Hz 부근)`;
+      desc.textContent = '6kHz~8kHz 고역이 과도해 귀가 피로하고 "스-, 츠-" 소리가 거칠게 들립니다.';
+      steps.innerHTML = `
+        <li><strong>1단계 (De-Esser):</strong> 디에서(De-Esser) 타겟 주파수를 <strong>6.5kHz</strong>로 맞추고 동작시키세요.</li>
+        <li><strong>2단계 (EQ 컷):</strong> 채널 EQ에서 <strong>6kHz ~ 7.5kHz</strong> 대역을 -3dB 정도 부드럽게 내려주세요.</li>
+      `;
+    } else {
+      box.className = 'diag-box';
+      title.textContent = `✅ [양호] 전 대역 음향 밸런스 안정적 (주요 피크: ${peakFreq}Hz)`;
+      desc.textContent = '하울링 위험 피크나 과도한 저역 부밍 없이 명료도가 잘 유지되고 있습니다.';
+      steps.innerHTML = `
+        <li>현재 메인 마스터 레벨과 모니터 밸런스를 유지하면서 예배 흐름에 맞춰 미세 페이더만 조절하세요.</li>
+      `;
+    }
+  }
+
+  /* ================= 2번 탭: 현장 증상별 즉시 해결기 ================= */
+  const symptomsData = [
+    {
+      shortTitle: '1. 설교가 먹먹하고 웅웅거림',
+      shortDesc: '말소리가 퍼지고 발음이 안 들릴 때',
+      title: '증상 1: 설교 목소리가 먹먹하고 본당에서 웅웅거릴 때',
+      cause: '원인: 강대상 마이크의 근접 효과(입과 마이크가 가까워 저음 증가)와 본당 벽면의 200~350Hz 잔향 공진 때문입니다.',
+      actions: [
+        '설교 채널의 <strong>HPF(로우컷)</strong>를 활성화하고 <strong>110Hz</strong>까지 올립니다.',
+        'Parametric EQ에서 <strong>250Hz</strong>를 선택, Q값 2.5로 설정 후 <strong>-4dB</strong> 깎아줍니다.',
+        '목소리 윤곽(자음)을 살리기 위해 <strong>3.2kHz</strong>를 <strong>+2dB</strong>(Q값 2.0) 살짝 부스트합니다.',
+        '설교 채널에 리버브(에코)가 들어가 있다면 즉시 <strong>OFF(뮤트)</strong> 하세요.'
+      ],
+      eqPoints: [
+        { freq: 110, gain: -9, type: 'hpf' },
+        { freq: 250, gain: -4.5, q: 2.5 },
+        { freq: 3200, gain: 2.2, q: 2.0 }
+      ],
+      note: '핵심 요약: HPF 110Hz 컷 + 250Hz(-4dB) 감쇠 + 3.2kHz(+2dB) 명료도 보강'
+    },
+    {
+      shortTitle: '2. "삐-" 고음 하울링 발생',
+      shortDesc: '날카로운 피드백이 갑자기 터질 때',
+      title: '증상 2: "삐-" 또는 "끼익-" 고음 하울링(피드백)이 날 때',
+      cause: '원인: 특정 중고음 주파수(주로 2kHz~4kHz)가 스피커에서 나와 마이크로 재입력되는 무한 루프 현상입니다.',
+      actions: [
+        '가장 의심되는 마이크(또는 메인/모니터) 페이더를 즉시 <strong>3dB 내립니다.</strong>',
+        '1번 탭(RTA 분석기)에서 붉게 솟아오른 <strong>피크 주파수(예: 2.5kHz 또는 3.2kHz)</strong>를 확인합니다.',
+        '해당 채널 EQ 또는 메인 그래픽 EQ(GEQ)에서 그 주파수만 <strong>매우 좁게(Q값 8~10) -5dB</strong> 깎습니다.',
+        '강대상 구즈넥 마이크 각도를 스피커 방향에서 살짝 비틀어 줍니다.'
+      ],
+      eqPoints: [
+        { freq: 3150, gain: -6.5, q: 8.0 }
+      ],
+      note: '핵심 요약: 전체 고음을 다 깎지 말고, 튀는 주파수 한 점만 핀셋처럼 좁게 깎으세요.'
+    },
+    {
+      shortTitle: '3. 찬양팀 반주에 보컬이 묻힘',
+      shortDesc: '악기 소리에 가사가 안 들릴 때',
+      title: '증상 3: 찬양팀 밴드(드럼·건반·기타) 소리에 싱어 목소리가 파묻힐 때',
+      cause: '원인: 건반·기타의 중음역대(500Hz~2kHz)와 보컬의 핵심 대역이 서로 겹쳐 마스킹 현상이 일어났기 때문입니다.',
+      actions: [
+        '보컬 볼륨을 무작정 올리기 전에, <strong>건반과 어쿠스틱 기타 EQ의 800Hz~1.5kHz를 -2.5dB</strong> 깎아 보컬 자리를 비워줍니다.',
+        '찬양 인도자 마이크의 <strong>2.5kHz~3.5kHz를 +2.5dB</strong> 올려 가사 전달력을 확보합니다.',
+        '보컬 컴프레서(Threshold -18dB, Ratio 3:1)를 걸어 성량 편차를 줄인 뒤 Make-up Gain을 +2dB 올립니다.'
+      ],
+      eqPoints: [
+        { freq: 100, gain: -8, type: 'hpf' },
+        { freq: 400, gain: -2.5, q: 2.0 },
+        { freq: 2800, gain: 3.0, q: 2.2 }
+      ],
+      note: '핵심 요약: 보컬을 키우기보다 악기 채널의 중음역(1kHz 부근)을 살짝 깎아 길을 열어주세요.'
+    },
+    {
+      shortTitle: '4. "부웅-" 저음 하울링/공진',
+      shortDesc: '베이스나 통기타가 바닥을 울릴 때',
+      title: '증상 4: "우웅-" 하며 교회 바닥과 창문이 떨리는 저음 공진이 생길 때',
+      cause: '원인: 어쿠스틱 기타 바디 공진(100~160Hz)이나 베이스/건반 왼손 저음이 본당 구조와 공명하는 현상입니다.',
+      actions: [
+        '드럼 킥과 베이스 기타를 제외한 <strong>모든 채널(보컬, 기타, 건반, 성가대)의 HPF를 80~110Hz</strong>로 켭니다.',
+        '어쿠스틱 기타에서 부밍이 나면 <strong>125Hz ~ 160Hz</strong> 부근을 좁게(Q값 4) <strong>-4dB</strong> 컷합니다.',
+        '건반 연주자에게 왼손 낮은 옥타브 연주를 조금 자제해 달라고 요청하는 것도 큰 도움이 됩니다.'
+      ],
+      eqPoints: [
+        { freq: 90, gain: -9, type: 'hpf' },
+        { freq: 140, gain: -5.0, q: 4.5 }
+      ],
+      note: '핵심 요약: 베이스/킥 외 모든 악기의 초저역을 HPF로 잘라내면 전체 사운드가 즉시 깨끗해집니다.'
+    },
+    {
+      shortTitle: '5. "스-, 츠-" 치찰음이 귀를 찌름',
+      shortDesc: '고음이 날카롭고 거칠게 들릴 때',
+      title: '증상 5: 설교자나 싱어의 "스-", "츠-" 발음이 찢어지듯 귀를 찌를 때',
+      cause: '원인: 컨덴서 마이크(구즈넥) 특성이나 6kHz~8kHz 고음역대 과다 부스트로 인한 치찰음(Sibilance) 현상입니다.',
+      actions: [
+        '믹서에 <strong>De-Esser(디에서)</strong> 기능이 있다면 <strong>6.5kHz</strong>에 맞추고 감쇠량을 -3~-5dB로 설정합니다.',
+        '디에서가 없다면 Parametric EQ에서 <strong>6.5kHz ~ 7.5kHz</strong>를 <strong>-3.5dB</strong>(Q값 3.5) 컷합니다.',
+        'High Shelf(고음 전체)를 과하게 올려두었다면 0dB 평탄 상태로 되돌립니다.'
+      ],
+      eqPoints: [
+        { freq: 6800, gain: -4.2, q: 3.5 }
+      ],
+      note: '핵심 요약: 6.5kHz~7.5kHz를 다듬으면 귀의 피로도가 사라지고 부드러운 음색이 됩니다.'
+    },
+    {
+      shortTitle: '6. 성가대 마이크 소리가 작고 하울링 남',
+      shortDesc: '거리가 먼 성가대 수음 한계 극복',
+      title: '증상 6: 성가대 소리를 키우면 곧바로 하울링이 날 때',
+      cause: '원인: 성가대원 입과 마이크 거리가 멀어 게인(Gain)을 과도하게 올렸기 때문입니다(3:1 거리 법칙 위반).',
+      actions: [
+        '성가대 마이크 간 거리는 마이크-성가대원 거리의 <strong>최소 3배 이상</strong> 띄워 위상 간섭을 막습니다.',
+        '성가대 채널은 <strong>HPF 120Hz</strong>로 저역을 깨끗이 자르고, 불필요한 초고역(10kHz 이상)도 살짝 낮춥니다.',
+        '성가대 채널 소리는 절대 성가대 모니터 스피커로 보내지 마세요(메인 스피커로만 출력).'
+      ],
+      eqPoints: [
+        { freq: 120, gain: -9, type: 'hpf' },
+        { freq: 300, gain: -3.0, q: 2.0 },
+        { freq: 11000, gain: -2.5, q: 1.5 }
+      ],
+      note: '핵심 요약: 성가대 마이크는 모니터 스피커 전송 금지 + HPF 120Hz 필수!'
+    }
+  ];
+
+  let currentSymptomIndex = 0;
+
+  function initSymptoms() {
+    const container = document.getElementById('symptomButtons');
+    symptomsData.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'symptom-btn' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = `<strong>${item.shortTitle}</strong><span>${item.shortDesc}</span>`;
+      btn.onclick = () => selectSymptom(idx, btn);
+      container.appendChild(btn);
+    });
+    selectSymptom(0, container.children[0]);
+  }
+
+  function selectSymptom(idx, btn) {
+    currentSymptomIndex = idx;
+    document.querySelectorAll('.symptom-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const data = symptomsData[idx];
+    document.getElementById('solTitle').textContent = data.title;
+    document.getElementById('solCause').textContent = data.cause;
+    document.getElementById('solActions').innerHTML = data.actions.map(a => `<li>${a}</li>`).join('');
+    document.getElementById('eqSummaryNote').textContent = '💡 ' + data.note;
+    drawEqCurve(idx);
+  }
+
+  function drawEqCurve(idx) {
+    const canvas = document.getElementById('eqCurveCanvas');
+    if (!canvas || !canvas.parentElement) return;
+    canvas.width = canvas.parentElement.clientWidth - 20;
+    canvas.height = canvas.parentElement.clientHeight - 20;
+
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const midY = h / 2;
+
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, midY);
+    ctx.lineTo(w, midY);
+    ctx.stroke();
+
+    const freqs = [50, 100, 250, 500, 1000, 2500, 5000, 10000];
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px sans-serif';
+    freqs.forEach(f => {
+      const x = (Math.log10(f / 20) / Math.log10(20000 / 20)) * w;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+      ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : f, x + 2, h - 4);
+    });
+
+    const points = symptomsData[idx].eqPoints;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+
+    for (let px = 0; px <= w; px += 2) {
+      const freq = 20 * Math.pow(1000, px / w);
+      let totalDb = 0;
+
+      points.forEach(p => {
+        if (p.type === 'hpf') {
+          if (freq < p.freq) {
+            totalDb += -18 * Math.log2(p.freq / Math.max(20, freq));
+          }
+        } else {
+          const octDiff = Math.log2(freq / p.freq);
+          const width = 1 / (p.q || 2);
+          totalDb += p.gain * Math.exp(-Math.pow(octDiff / width, 2));
+        }
+      });
+
+      const py = midY - (totalDb * (h / 24));
+      if (px === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    points.forEach(p => {
+      const x = (Math.log10(p.freq / 20) / Math.log10(20000 / 20)) * w;
+      const y = midY - ((p.type === 'hpf' ? -3 : p.gain) * (h / 24));
+      ctx.fillStyle = p.gain < 0 ? '#ef4444' : '#22c55e';
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 11px sans-serif';
+      const label = p.type === 'hpf' ? `HPF ${p.freq}Hz` : `${p.freq}Hz (${p.gain > 0 ? '+' : ''}${p.gain}dB)`;
+      ctx.fillText(label, Math.min(w - 85, Math.max(4, x - 20)), y - 8);
+    });
+  }
+
+  /* ================= 3번 탭: 채널 프리셋 & 체크리스트 ================= */
+  const presetsData = [
+    {
+      name: '🎙️ 담임목사님 설교 마이크 (구즈넥/핀)',
+      hpf: '100Hz ~ 120Hz (필수)',
+      cut: '250Hz (-3 ~ -5dB, Q 2.5) 웅웅거림 제거',
+      boost: '3.2kHz (+2dB) 발음 명료도 향상',
+      comp: 'Threshold -18dB / Ratio 3:1 / Attack 15ms',
+      fx: '리버브(에코) 0% (완전 차단)'
+    },
+    {
+      name: '🎤 찬양 인도자 (메인 보컬)',
+      hpf: '100Hz (필수)',
+      cut: '200Hz (-3dB) 탁한 저음 정리 / 6.5kHz 치찰음 주의',
+      boost: '2.8kHz (+2.5dB) / 10kHz (+1.5dB 에어감)',
+      comp: 'Threshold -16dB / Ratio 3.5:1 / Release 80ms',
+      fx: 'Plate Reverb 소량 (15~20%)'
+    },
+    {
+      name: '🎶 찬양팀 싱어 (코러스)',
+      hpf: '120Hz (인도자보다 높게 컷)',
+      cut: '300Hz (-3dB) / 2.5kHz (-1.5dB 인도자 자리 양보)',
+      boost: '8kHz (+1.5dB) 부드러운 화음 블렌딩',
+      comp: 'Threshold -15dB / Ratio 4:1 (안정적 레벨 유지)',
+      fx: 'Hall 또는 Plate Reverb (20%)'
+    },
+    {
+      name: '🎸 어쿠스틱 기타 (통기타)',
+      hpf: '85Hz ~ 100Hz (필수)',
+      cut: '140Hz (-4dB) 바디 공진 컷 / 800Hz (-2dB) 깡통소리 제거',
+      boost: '5kHz (+2dB) 스트로크 찰랑거림 강조',
+      comp: 'Threshold -18dB / Ratio 3:1 / Attack 20ms',
+      fx: '리버브 아주 살짝 (10% 이내)'
+    },
+    {
+      name: '🎹 메인 건반 (디지털 피아노)',
+      hpf: '60Hz ~ 80Hz',
+      cut: '300Hz (-2.5dB) / 1.2kHz (-2dB 보컬 대역 양보)',
+      boost: '4kHz (+1.5dB) 건반 어택감',
+      comp: 'Threshold -20dB / Ratio 2.5:1 (약하게)',
+      fx: '건반 자체 리버브 최소화 권고'
+    },
+    {
+      name: '🎼 성가대 (컨덴서 마이크 2~4대)',
+      hpf: '120Hz ~ 140Hz (필수)',
+      cut: '280Hz (-3.5dB) / 3.5kHz 하울링 포인트 노치 컷',
+      boost: '별도 부스트 지양 (하울링 예방)',
+      comp: '리미터(Limiter) 위주로 피크만 억제',
+      fx: '성가대 모니터 스피커 출력 절대 금지'
+    }
+  ];
+
+  const checklistItems = [
+    '1. 모든 무선 마이크(설교, 인도자, 싱어) 배터리 잔량 확인 및 새 건전지 교체',
+    '2. 강대상 구즈넥 마이크와 성가대 마이크의 HPF(로우컷) 버튼 활성화 확인',
+    '3. 설교 채널의 이펙터(Reverb/Delay) 센드가 완전히 꺼져 있는지 확인',
+    '4. 찬양팀 모니터 스피커에서 하울링 직전 마진(Gain Before Feedback) 여유 확보 확인',
+    '5. 예배 전 자막/영상(PPT/유튜브) PC 오디오 출력 레벨 및 스테레오 밸런스 테스트',
+    '6. 본당 중간 자리에 직접 내려가서 스마트폰/말소리로 잔향과 음량 균형 청취'
+  ];
+
+  function initPresetsAndChecklist() {
+    const grid = document.getElementById('presetGrid');
+    presetsData.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'preset-card';
+      card.innerHTML = `
+        <h3>${p.name}</h3>
+        <table class="preset-table">
+          <tr><td>HPF (로우컷)</td><td><strong>${p.hpf}</strong></td></tr>
+          <tr><td>EQ 감쇠(Cut)</td><td>${p.cut}</td></tr>
+          <tr><td>EQ 보강(Boost)</td><td>${p.boost}</td></tr>
+          <tr><td>컴프레서</td><td>${p.comp}</td></tr>
+          <tr><td>공간계/주의</td><td style="color:#f59e0b;">${p.fx}</td></tr>
+        </table>
+      `;
+      grid.appendChild(card);
+    });
+
+    const clContainer = document.getElementById('checklistContainer');
+    const saved = JSON.parse(localStorage.getItem('church_sound_cl') || '[]');
+    checklistItems.forEach((text, i) => {
+      const label = document.createElement('label');
+      label.className = 'checklist-item';
+      const checked = saved.includes(i) ? 'checked' : '';
+      label.innerHTML = `<input type="checkbox" ${checked} onchange="toggleCheck(${i}, this.checked)"> <span>${text}</span>`;
+      clContainer.appendChild(label);
+    });
+  }
+
+  function toggleCheck(idx, isChecked) {
+    let saved = JSON.parse(localStorage.getItem('church_sound_cl') || '[]');
+    if (isChecked && !saved.includes(idx)) saved.push(idx);
+    if (!isChecked) saved = saved.filter(item => item !== idx);
+    localStorage.setItem('church_sound_cl', JSON.stringify(saved));
+  }
+
+  function resetChecklist() {
+    localStorage.removeItem('church_sound_cl');
+    document.querySelectorAll('#checklistContainer input').forEach(cb => cb.checked = false);
+  }
+
+  /* ================= 4번 탭: 주파수 귀 훈련 제너레이터 ================= */
+  const tonePresets = [
+    { freq: 125, desc: '저음 부밍 / 통기타 공진' },
+    { freq: 250, desc: '먹먹함 / 동굴 울림 (웅웅)' },
+    { freq: 500, desc: '종이 상자 소리 / 답답함' },
+    { freq: 1000, desc: '전화기 콧소리 / 나잘 톤' },
+    { freq: 2000, desc: '귀 피로 / 날카로운 중음' },
+    { freq: 3150, desc: '전형적인 보컬 하울링 대역' },
+    { freq: 4000, desc: '날카로운 피드백 대역' },
+    { freq: 6300, desc: '치찰음 ("스-", "츠-") 대역' }
+  ];
+
+  let toneCtx = null;
+  let oscNode = null;
+  let gainNode = null;
+  let activeToneFreq = null;
+
+  function initTones() {
+    const grid = document.getElementById('toneGrid');
+    tonePresets.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'tone-btn';
+      btn.id = 'tone-' + t.freq;
+      btn.innerHTML = `<span class="tone-freq">${t.freq} Hz</span><span class="tone-desc">${t.desc}</span>`;
+      btn.onclick = () => playTone(t.freq);
+      grid.appendChild(btn);
+    });
+  }
+
+  function playTone(freq) {
+    if (activeToneFreq === freq) {
+      stopTone();
+      return;
+    }
+    stopTone();
+
+    toneCtx = new (window.AudioContext || window.webkitAudioContext)();
+    oscNode = toneCtx.createOscillator();
+    gainNode = toneCtx.createGain();
+
+    oscNode.type = 'sine';
+    oscNode.frequency.setValueAtTime(freq, toneCtx.currentTime);
+
+    const vol = Math.min(0.2, parseFloat(document.getElementById('toneVol').value || 0.06));
+    gainNode.gain.setValueAtTime(0.001, toneCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(vol, toneCtx.currentTime + 0.05);
+
+    oscNode.connect(gainNode);
+    gainNode.connect(toneCtx.destination);
+    oscNode.start();
+
+    activeToneFreq = freq;
+    const btn = document.getElementById('tone-' + freq);
+    if (btn) btn.classList.add('playing');
+  }
+
+  function stopTone() {
+    if (oscNode) {
+      try { oscNode.stop(); } catch (e) {}
+      oscNode = null;
+    }
+    if (toneCtx) {
+      toneCtx.close();
+      toneCtx = null;
+    }
+    activeToneFreq = null;
+    document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('playing'));
+  }
+
+  document.getElementById('toneVol').addEventListener('input', (e) => {
+    if (gainNode && toneCtx) {
+      const vol = Math.min(0.2, parseFloat(e.target.value));
+      gainNode.gain.setTargetAtTime(vol, toneCtx.currentTime, 0.02);
+    }
+  });
+
+  // 초기 실행
+  initSymptoms();
+  initPresetsAndChecklist();
+  initTones();
+</script>
+</body>
+</html>
